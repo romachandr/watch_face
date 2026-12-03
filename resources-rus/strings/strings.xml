@@ -1,0 +1,33 @@
+<strings>
+    <string id="AppName">Tactical Pixel</string>
+    <string id="HrPeriodTitle">Период графика пульса</string>
+    <string id="Hours1">1 час</string>
+    <string id="Hours2">2 часа</string>
+    <string id="Hours4">4 часа</string>
+    <string id="HrModeTitle">Значение столбика графика</string>
+    <string id="HrModeAvg">Среднее</string>
+    <string id="HrModeMax">Максимум</string>
+    <string id="SunModeTitle">Закат / восход</string>
+    <string id="SunModeLeft">Время до события</string>
+    <string id="SunModeAt">Время события</string>
+    <string id="SettingsTitle">Настройки</string>
+    <string id="WindCalmTitle">Штиль до, м/с</string>
+    <string id="WindLightTitle">Слабый ветер до, м/с</string>
+    <string id="WindModerateTitle">Умеренный ветер до, м/с</string>
+    <string id="WindStrongTitle">Сильный ветер до, м/с</string>
+    <string id="MetersPerSecond">м/с</string>
+    <string id="WxIntervalTitle">Обновление погоды</string>
+    <string id="Min15">15 мин</string>
+    <string id="Min30">30 мин</string>
+    <string id="Min60">60 мин</string>
+    <string id="SlotModeTitle">Под значком сообщений</string>
+    <string id="SlotWeatherSource">Источник погоды</string>
+    <string id="SlotNotifications">Число уведомлений</string>
+    <string id="AqiIndexTitle">Индекс качества воздуха</string>
+    <string id="AqiUS">US AQI</string>
+    <string id="AqiEU">European AQI</string>
+    <string id="SecModeTitle">Секунды</string>
+    <string id="SecAlways">Всегда</string>
+    <string id="SecAwake">При поднятой руке</string>
+    <string id="SecOff">Не показывать</string>
+</strings>

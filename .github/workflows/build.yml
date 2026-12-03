@@ -1,0 +1,149 @@
+name: Build watch face
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write   # delete artifacts of previous builds
+
+env:
+  DEVICE: instinct3solar45mm      # Instinct 3 Solar 45/50 mm profile
+  SDK_VERSION: ">=7.0.0"          # latest available, at least 7.0
+  APP_NAME: TacticalPixel
+
+jobs:
+  # resources/fonts must match the generator tools/export_fonts.py
+  assets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install pillow
+      - name: Regenerate fonts and check they are committed
+        run: |
+          mkdir -p /tmp/fonts
+          FONT_OUT=/tmp/fonts python3 tools/export_fonts.py
+          python3 tools/check_fonts.py resources/fonts /tmp/fonts
+
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Check secrets
+        env:
+          GARMIN_USERNAME: ${{ secrets.GARMIN_USERNAME }}
+          GARMIN_PASSWORD: ${{ secrets.GARMIN_PASSWORD }}
+        run: |
+          if [ -z "$GARMIN_USERNAME" ] || [ -z "$GARMIN_PASSWORD" ]; then
+            echo "::error::Add the GARMIN_USERNAME and GARMIN_PASSWORD secrets (Settings -> Secrets and variables -> Actions)"
+            exit 1
+          fi
+
+      - name: Install connect-iq-sdk-manager
+        run: |
+          mkdir -p "$HOME/.local/bin"
+          curl -sSfL https://raw.githubusercontent.com/lindell/connect-iq-sdk-manager-cli/master/install.sh \
+            | sh -s -- -b "$HOME/.local/bin"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Cache Connect IQ SDK and devices
+        uses: actions/cache@v4
+        with:
+          path: ~/.Garmin/ConnectIQ
+          key: ciq-${{ env.DEVICE }}-${{ hashFiles('manifest.xml') }}-v1
+
+      - name: Login, SDK, device profile
+        env:
+          GARMIN_USERNAME: ${{ secrets.GARMIN_USERNAME }}
+          GARMIN_PASSWORD: ${{ secrets.GARMIN_PASSWORD }}
+        run: |
+          connect-iq-sdk-manager agreement accept
+          connect-iq-sdk-manager login
+          connect-iq-sdk-manager sdk set "$SDK_VERSION"
+          SDK_BIN="$(connect-iq-sdk-manager sdk current-path --bin)"
+          echo "SDK: $SDK_BIN"
+          echo "$SDK_BIN" >> "$GITHUB_PATH"
+          connect-iq-sdk-manager device download --manifest=manifest.xml
+
+      - name: Device info (screen, subscreen, memory)
+        run: |
+          DEV_DIR="$HOME/.Garmin/ConnectIQ/Devices/$DEVICE"
+          ls "$DEV_DIR" || true
+          python3 - "$DEV_DIR" <<'PY'
+          import json, os, sys
+          d = sys.argv[1]
+          for name in ("compiler.json", "simulator.json"):
+              p = os.path.join(d, name)
+              if not os.path.exists(p):
+                  continue
+              j = json.load(open(p))
+              def walk(o, path=""):
+                  if isinstance(o, dict):
+                      for k, v in o.items():
+                          walk(v, path + "." + k)
+                  elif isinstance(o, list):
+                      for i, v in enumerate(o[:40]):
+                          walk(v, path + "[%d]" % i)
+                  else:
+                      key = path.lower()
+                      if any(t in key for t in ("resolution", "subscreen", "launcher", "memory", "displaytype",
+                                                "bitsperpixel", "partialupdate", "shape", "width", "height",
+                                                "location", "palette", "enhancedreadability")):
+                          print(name + path, "=", o)
+              walk(j)
+              for t in j.get("appTypes", []):
+                  print("appType", t.get("type"), "memoryLimit =", t.get("memoryLimit"))
+          PY
+
+      - name: Developer key
+        env:
+          DEVELOPER_KEY_B64: ${{ secrets.DEVELOPER_KEY_B64 }}
+        run: |
+          # Persistent key from a secret (optional), otherwise a one-off key.
+          # With the same key a new version installs over the old one.
+          if [ -n "$DEVELOPER_KEY_B64" ]; then
+            echo "$DEVELOPER_KEY_B64" | base64 -d > developer_key.der
+          else
+            openssl genrsa -out developer_key.pem 4096
+            openssl pkcs8 -topk8 -inform PEM -outform DER -in developer_key.pem -out developer_key.der -nocrypt
+          fi
+
+      - name: Build .prg
+        shell: bash
+        run: |
+          mkdir -p bin
+          monkeyc --version
+          monkeyc -d "$DEVICE" -f monkey.jungle -o "bin/$APP_NAME.prg" -y developer_key.der -w 2>&1 | tee bin/build.log
+          test -f "bin/$APP_NAME.prg"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ env.APP_NAME }}-${{ env.DEVICE }}
+          path: |
+            bin/*.prg
+            bin/build.log
+          if-no-files-found: warn
+
+      # Keep only this build's artifact; nothing is deleted if the build fails
+      - name: Delete artifacts of previous builds
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --paginate "repos/${{ github.repository }}/actions/artifacts?per_page=100" \
+            --jq '.artifacts[] | select(.workflow_run.id != ${{ github.run_id }}) | .id' |
+          while read -r id; do
+            gh api -X DELETE "repos/${{ github.repository }}/actions/artifacts/$id" && echo "deleted artifact $id"
+          done

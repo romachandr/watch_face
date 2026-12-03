@@ -1,0 +1,23 @@
+<properties>
+    <!-- Heart rate histogram period, hours -->
+    <property id="HrPeriod" type="number">4</property>
+    <!-- Bar value: 0 = average, 1 = maximum -->
+    <property id="HrMode" type="number">0</property>
+    <!-- Sun row: 0 = time left to sunset/sunrise, 1 = sunset/sunrise time -->
+    <property id="SunMode" type="number">0</property>
+    <!-- Wind strength thresholds, m/s:
+         < WindCalm = calm, < WindLight = light, < WindModerate = moderate,
+         < WindStrong = strong, otherwise storm -->
+    <property id="WindCalm" type="float">1.5</property>
+    <property id="WindLight" type="float">5.0</property>
+    <property id="WindModerate" type="float">10.0</property>
+    <property id="WindStrong" type="float">15.0</property>
+    <!-- Open-Meteo update interval, minutes -->
+    <property id="WxInterval" type="number">30</property>
+    <!-- Below the notifications icon: 0 = weather source (O/G), 1 = notification count -->
+    <property id="SlotMode" type="number">0</property>
+    <!-- Air quality index: 0 = US AQI, 1 = European AQI -->
+    <property id="AqiIndex" type="number">0</property>
+    <!-- Seconds: 0 = always (every second), 1 = when wrist raised, 2 = hidden -->
+    <property id="SecMode" type="number">0</property>
+</properties>

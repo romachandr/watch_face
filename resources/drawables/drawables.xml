@@ -1,0 +1,57 @@
+<drawables>
+    <bitmap id="LauncherIcon" filename="launcher_icon.png"/>
+
+    <!-- Icons: tools/export_icons.py -->
+    <bitmap id="IconSteps" filename="icon_steps.png"/>
+    <bitmap id="IconBluetooth" filename="icon_bluetooth.png"/>
+    <bitmap id="IconNotify" filename="icon_notify.png"/>
+    <bitmap id="IconAlarm" filename="icon_alarm.png"/>
+    <bitmap id="IconStealth" filename="icon_stealth.png"/>
+    <bitmap id="IconO2" filename="icon_o2.png"/>
+    <bitmap id="IconSrcO" filename="icon_src_o.png"/>
+    <bitmap id="IconSrcG" filename="icon_src_g.png"/>
+    <bitmap id="IconKcal" filename="icon_kcal.png"/>
+    <bitmap id="IconSunset" filename="icon_sunset.png"/>
+    <bitmap id="WxClearDay" filename="wx_clearday.png"/>
+    <bitmap id="WxClearNight" filename="wx_clearnight.png"/>
+    <bitmap id="WxPartlyDay" filename="wx_partlyday.png"/>
+    <bitmap id="WxPartlyNight" filename="wx_partlynight.png"/>
+    <bitmap id="WxCloudy" filename="wx_cloudy.png"/>
+    <bitmap id="WxRain" filename="wx_rain.png"/>
+    <bitmap id="WxSnow" filename="wx_snow.png"/>
+    <bitmap id="WxThunder" filename="wx_thunder.png"/>
+    <bitmap id="WxFog" filename="wx_fog.png"/>
+    <bitmap id="IconSunrise" filename="icon_sunrise.png"/>
+
+    <!-- Moon by lunar day 0..29: tools/moon_icons.py -->
+    <bitmap id="Moon0" filename="moon_00.png"/>
+    <bitmap id="Moon1" filename="moon_01.png"/>
+    <bitmap id="Moon2" filename="moon_02.png"/>
+    <bitmap id="Moon3" filename="moon_03.png"/>
+    <bitmap id="Moon4" filename="moon_04.png"/>
+    <bitmap id="Moon5" filename="moon_05.png"/>
+    <bitmap id="Moon6" filename="moon_06.png"/>
+    <bitmap id="Moon7" filename="moon_07.png"/>
+    <bitmap id="Moon8" filename="moon_08.png"/>
+    <bitmap id="Moon9" filename="moon_09.png"/>
+    <bitmap id="Moon10" filename="moon_10.png"/>
+    <bitmap id="Moon11" filename="moon_11.png"/>
+    <bitmap id="Moon12" filename="moon_12.png"/>
+    <bitmap id="Moon13" filename="moon_13.png"/>
+    <bitmap id="Moon14" filename="moon_14.png"/>
+    <bitmap id="Moon15" filename="moon_15.png"/>
+    <bitmap id="Moon16" filename="moon_16.png"/>
+    <bitmap id="Moon17" filename="moon_17.png"/>
+    <bitmap id="Moon18" filename="moon_18.png"/>
+    <bitmap id="Moon19" filename="moon_19.png"/>
+    <bitmap id="Moon20" filename="moon_20.png"/>
+    <bitmap id="Moon21" filename="moon_21.png"/>
+    <bitmap id="Moon22" filename="moon_22.png"/>
+    <bitmap id="Moon23" filename="moon_23.png"/>
+    <bitmap id="Moon24" filename="moon_24.png"/>
+    <bitmap id="Moon25" filename="moon_25.png"/>
+    <bitmap id="Moon26" filename="moon_26.png"/>
+    <bitmap id="Moon27" filename="moon_27.png"/>
+    <bitmap id="Moon28" filename="moon_28.png"/>
+    <bitmap id="Moon29" filename="moon_29.png"/>
+</drawables>

@@ -1,0 +1,6 @@
+<fonts>
+    <font id="DigitsXL" filename="digits_xl.fnt" antialias="false" filter="0123456789:"/>
+    <font id="DigitsL" filename="digits_l.fnt" antialias="false" filter="0123456789-"/>
+    <font id="DigitsM" filename="digits_m.fnt" antialias="false" filter="0123456789:-°"/>
+    <font id="DigitsXS" filename="digits_xs.fnt" antialias="false" filter="0123456789-"/>
+</fonts>

@@ -1,0 +1,59 @@
+<settings>
+    <setting propertyKey="@Properties.HrPeriod" title="@Strings.HrPeriodTitle">
+        <settingConfig type="list">
+            <listEntry value="1">@Strings.Hours1</listEntry>
+            <listEntry value="2">@Strings.Hours2</listEntry>
+            <listEntry value="4">@Strings.Hours4</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.HrMode" title="@Strings.HrModeTitle">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.HrModeAvg</listEntry>
+            <listEntry value="1">@Strings.HrModeMax</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.SunMode" title="@Strings.SunModeTitle">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.SunModeLeft</listEntry>
+            <listEntry value="1">@Strings.SunModeAt</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.WindCalm" title="@Strings.WindCalmTitle">
+        <settingConfig type="numeric" min="0" max="40"/>
+    </setting>
+    <setting propertyKey="@Properties.WindLight" title="@Strings.WindLightTitle">
+        <settingConfig type="numeric" min="0" max="40"/>
+    </setting>
+    <setting propertyKey="@Properties.WindModerate" title="@Strings.WindModerateTitle">
+        <settingConfig type="numeric" min="0" max="40"/>
+    </setting>
+    <setting propertyKey="@Properties.WindStrong" title="@Strings.WindStrongTitle">
+        <settingConfig type="numeric" min="0" max="40"/>
+    </setting>
+    <setting propertyKey="@Properties.WxInterval" title="@Strings.WxIntervalTitle">
+        <settingConfig type="list">
+            <listEntry value="15">@Strings.Min15</listEntry>
+            <listEntry value="30">@Strings.Min30</listEntry>
+            <listEntry value="60">@Strings.Min60</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.SlotMode" title="@Strings.SlotModeTitle">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.SlotWeatherSource</listEntry>
+            <listEntry value="1">@Strings.SlotNotifications</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.AqiIndex" title="@Strings.AqiIndexTitle">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.AqiUS</listEntry>
+            <listEntry value="1">@Strings.AqiEU</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.SecMode" title="@Strings.SecModeTitle">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.SecAlways</listEntry>
+            <listEntry value="1">@Strings.SecAwake</listEntry>
+            <listEntry value="2">@Strings.SecOff</listEntry>
+        </settingConfig>
+    </setting>
+</settings>

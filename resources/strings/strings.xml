@@ -1,0 +1,33 @@
+<strings>
+    <string id="AppName">Tactical Pixel</string>
+    <string id="HrPeriodTitle">HR graph period</string>
+    <string id="Hours1">1 hour</string>
+    <string id="Hours2">2 hours</string>
+    <string id="Hours4">4 hours</string>
+    <string id="HrModeTitle">HR graph bar value</string>
+    <string id="HrModeAvg">Average</string>
+    <string id="HrModeMax">Maximum</string>
+    <string id="SunModeTitle">Sunset / sunrise</string>
+    <string id="SunModeLeft">Time left</string>
+    <string id="SunModeAt">Event time</string>
+    <string id="SettingsTitle">Settings</string>
+    <string id="WindCalmTitle">Calm below, m/s</string>
+    <string id="WindLightTitle">Light wind below, m/s</string>
+    <string id="WindModerateTitle">Moderate wind below, m/s</string>
+    <string id="WindStrongTitle">Strong wind below, m/s</string>
+    <string id="MetersPerSecond">m/s</string>
+    <string id="WxIntervalTitle">Weather update</string>
+    <string id="Min15">15 min</string>
+    <string id="Min30">30 min</string>
+    <string id="Min60">60 min</string>
+    <string id="SlotModeTitle">Below notifications icon</string>
+    <string id="SlotWeatherSource">Weather source</string>
+    <string id="SlotNotifications">Notifications count</string>
+    <string id="AqiIndexTitle">Air quality index</string>
+    <string id="AqiUS">US AQI</string>
+    <string id="AqiEU">European AQI</string>
+    <string id="SecModeTitle">Seconds</string>
+    <string id="SecAlways">Always</string>
+    <string id="SecAwake">When wrist raised</string>
+    <string id="SecOff">Hidden</string>
+</strings>
