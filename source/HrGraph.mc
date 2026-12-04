@@ -11,6 +11,7 @@ class HrGraph {
     private const COLS = 49;
     private const H = 20;               // height including the X axis
     private const REFRESH = 300;        // recalculated every 5 minutes
+    private const MAX_GAP = 2;          // longest gap (columns) filled with the previous value
 
     private var _bars as Array<Number>?;
     private var _min as Number = 0;
@@ -61,7 +62,8 @@ class HrGraph {
             var when = sample.when;
             if (data != null && when != null) {
                 var v = (data as Numeric).toNumber();
-                if (v > 0) {
+                // skip invalid samples (0 or INVALID_HR_SAMPLE = 255 when off-wrist / charging)
+                if (v > 0 && v < 250) {
                     var c = ((when.value() - start) * COLS / period).toNumber();
                     if (c < 0) { c = 0; }
                     if (c >= COLS) { c = COLS - 1; }
@@ -72,21 +74,35 @@ class HrGraph {
             }
             sample = it.next();
         }
-        // bar value; gaps inside the data are filled with the previous value
+        // bar values; columns without samples stay empty (0)
         var bars = new Array<Number>[COLS];
-        var prev = 0;
+        for (var i = 0; i < COLS; i++) {
+            bars[i] = (cnt[i] == 0) ? 0 : (mode == 1) ? mx[i] : (sum[i] + cnt[i] / 2) / cnt[i];
+        }
+        // fill only short gaps between data (up to MAX_GAP columns) with the previous value;
+        // long gaps (watch off-wrist, charging) and the trailing gap stay empty
+        var i = 0;
+        while (i < COLS) {
+            if (bars[i] != 0 || i == 0) {
+                i++;
+                continue;
+            }
+            var j = i;
+            while (j < COLS && bars[j] == 0) {
+                j++;
+            }
+            if (j < COLS && bars[i - 1] != 0 && j - i <= MAX_GAP) {
+                for (var k = i; k < j; k++) {
+                    bars[k] = bars[i - 1];
+                }
+            }
+            i = j;
+        }
         var lo = 999;
         var hi = 0;
-        for (var i = 0; i < COLS; i++) {
-            var v = 0;
-            if (cnt[i] > 0) {
-                v = (mode == 1) ? mx[i] : (sum[i] + cnt[i] / 2) / cnt[i];
-            } else {
-                v = prev;
-            }
-            bars[i] = v;
+        for (var n = 0; n < COLS; n++) {
+            var v = bars[n];
             if (v > 0) {
-                prev = v;
                 if (v < lo) { lo = v; }
                 if (v > hi) { hi = v; }
             }
