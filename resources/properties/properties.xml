@@ -20,4 +20,6 @@
     <property id="AqiIndex" type="number">0</property>
     <!-- Seconds: 0 = always (every second), 1 = when wrist raised, 2 = hidden -->
     <property id="SecMode" type="number">0</property>
+    <!-- Debug: 0 = off, 1 = coordinates and weather age instead of the date, wind arrow cycles every second -->
+    <property id="Debug" type="number">0</property>
 </properties>

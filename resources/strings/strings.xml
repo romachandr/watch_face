@@ -30,4 +30,7 @@
     <string id="SecAlways">Always</string>
     <string id="SecAwake">When wrist raised</string>
     <string id="SecOff">Hidden</string>
+    <string id="DebugTitle">Debug</string>
+    <string id="Off">Off</string>
+    <string id="On">On</string>
 </strings>

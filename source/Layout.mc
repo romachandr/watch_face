@@ -91,8 +91,8 @@ module Layout {
     const WX_ICON_X = 33;
     const WX_ICON_Y = 5;
     // the 15x15 arrow shares the vertical axis with the Moon (16x16 at x=81..96)
-    const WIND_X = 81;
-    const WIND_Y = 5;
+    const WIND_X = 79;           // 19x19 arrow, centered on the moon axis
+    const WIND_Y = 3;
 
     // Battery 17x11: 15x11 body, 2x5 terminal, 11x7 fill
     const BATT_ICON_X = 105;

@@ -30,4 +30,7 @@
     <string id="SecAlways">Всегда</string>
     <string id="SecAwake">При поднятой руке</string>
     <string id="SecOff">Не показывать</string>
+    <string id="DebugTitle">Отладка</string>
+    <string id="Off">Выкл</string>
+    <string id="On">Вкл</string>
 </strings>

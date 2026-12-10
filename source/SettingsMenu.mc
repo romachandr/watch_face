@@ -19,7 +19,8 @@ class SettingsMenu extends WatchUi.Menu2 {
             [:WindCalm, Rez.Strings.WindCalmTitle],
             [:WindLight, Rez.Strings.WindLightTitle],
             [:WindModerate, Rez.Strings.WindModerateTitle],
-            [:WindStrong, Rez.Strings.WindStrongTitle]
+            [:WindStrong, Rez.Strings.WindStrongTitle],
+            [:Debug, Rez.Strings.DebugTitle]
         ];
         for (var i = 0; i < items.size(); i++) {
             var id = items[i][0] as Symbol;
@@ -42,12 +43,13 @@ module Settings {
         if (id == :WindCalm) { return "WindCalm"; }
         if (id == :WindLight) { return "WindLight"; }
         if (id == :WindModerate) { return "WindModerate"; }
+        if (id == :Debug) { return "Debug"; }
         return "WindStrong";
     }
 
     // Cycled options
     function options(id as Symbol) as Array<Numeric> {
-        if (id == :SunMode || id == :HrMode || id == :SlotMode || id == :AqiIndex) { return [0, 1]; }
+        if (id == :SunMode || id == :HrMode || id == :SlotMode || id == :AqiIndex || id == :Debug) { return [0, 1]; }
         if (id == :HrPeriod) { return [1, 2, 4]; }
         if (id == :SecMode) { return [0, 1, 2]; }
         if (id == :WxInterval) { return [15, 30, 60]; }
@@ -97,6 +99,9 @@ module Settings {
         }
         if (id == :AqiIndex) {
             return WatchUi.loadResource((v == 1) ? Rez.Strings.AqiEU : Rez.Strings.AqiUS) as String;
+        }
+        if (id == :Debug) {
+            return WatchUi.loadResource((v == 1) ? Rez.Strings.On : Rez.Strings.Off) as String;
         }
         if (id == :HrPeriod) {
             return WatchUi.loadResource((v == 1) ? Rez.Strings.Hours1 : (v == 2) ? Rez.Strings.Hours2 : Rez.Strings.Hours4) as String;

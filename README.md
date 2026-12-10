@@ -41,6 +41,7 @@ and in Garmin Connect when installed from the Connect IQ Store.
 | Weather update | 30 min · 15 min · 60 min |
 | Air quality index | US AQI · European AQI |
 | Calm / light / moderate / strong wind below | 1.5 · 5.0 · 10.0 · 15.0 m/s |
+| Debug | Off · On (coordinates and weather age in minutes instead of the date; the wind arrow cycles through all 40 variants, one per second) |
 
 ### Air quality scale
 
@@ -62,7 +63,9 @@ European AQI: 0–19 / 20–39 / 40–59 / 60–79 / 80–99 / 100+.
   Requests are made by the background service through the paired phone, every 15–60 minutes.
   Only the coordinates, **rounded to 0.01°** (about 1 km), are sent. No API key, no account, no tracking.
 - **Fallback weather**: the built-in Garmin weather from Garmin Connect.
-- **Position**: the last known position from a GPS activity, the Garmin weather location or the last GPS fix.
+- **Position**: the freshest of the Garmin weather location (follows the phone) and the watch's last GPS fix;
+  the location of a past activity is used only when neither is available. Weather requested for another place
+  (more than ~10 km away) is ignored and a new request is made right away.
   The watch face never turns on GPS itself.
 - **Sun and Moon**: computed on the watch (NOAA sunrise equation, mean synodic month).
 

@@ -11,9 +11,11 @@ Usage: python3 tools/wind_arrows_mock.py docs/wind_arrows.png
 import sys
 from PIL import Image, ImageDraw, ImageFont
 
-SIZE = 15            # arrow area, screen px (odd, so the axis passes through the center)
-C = 7                # center
-HALF = 6             # grid steps from the center to the tip
+HALF = 8             # grid steps from the center to the tip
+SIZE = 2 * HALF + 3  # arrow area, screen px (odd, so the axis passes through the center)
+C = HALF + 1         # center
+N_AXIS = 5           # head rows of a straight arrow (base 2*N_AXIS-1 wide)
+N_DIAG = 6           # head leg length of a diagonal arrow
 SCALE = 10           # preview scale
 
 # 8 directions clockwise in screen coordinates (y down)
@@ -47,10 +49,14 @@ def side_offsets(k):
     return (v(k + 2), v(k + 6)) if k % 2 == 0 else (v(k + 1), v(k + 7))
 
 
+# calm: a 9x9 circle around the center (offsets from C)
+CALM = [(-1, -4), (0, -4), (1, -4), (-2, -3), (2, -3), (-3, -2), (3, -2),
+        (-4, -1), (4, -1), (-4, 0), (4, 0), (-4, 1), (4, 1),
+        (-3, 2), (3, 2), (-2, 3), (2, 3), (-1, 4), (0, 4), (1, 4)]
+
+
 def calm():
-    pts = [(6, 4), (7, 4), (8, 4), (5, 5), (9, 5), (4, 6), (10, 6), (4, 7), (10, 7),
-           (4, 8), (10, 8), (5, 9), (9, 9), (6, 10), (7, 10), (8, 10)]
-    return set(pts)
+    return {(C + x, C + y) for x, y in CALM}
 
 
 def head_cells(k, tip):
@@ -59,7 +65,7 @@ def head_cells(k, tip):
     if k % 2 == 0:
         # triangle: row s back from the tip is 2s+1 wide, the last row is the base
         back, (wx, wy) = v(k + 4), v(k + 2)
-        n = 4
+        n = N_AXIS
         for s in range(n):
             cx, cy = tip[0] + back[0] * s, tip[1] + back[1] * s
             for t in range(-s, s + 1):
@@ -68,7 +74,7 @@ def head_cells(k, tip):
     else:
         # diagonal: wings along the axes, a+b <= n
         (ax, ay), (bx, by) = v(k + 3), v(k + 5)
-        n = 5
+        n = N_DIAG
         for a in range(n + 1):
             for b in range(n + 1 - a):
                 edge = a == 0 or b == 0 or (a + b == n and abs(a - b) >= 2)

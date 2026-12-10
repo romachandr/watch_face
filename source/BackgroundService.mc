@@ -6,13 +6,15 @@ import Toybox.System;
 import Toybox.Time;
 
 // Background service: current weather and air quality from Open-Meteo for the last known position.
-// The result {"t","c","ws","wd","d","ts","aqUS","aqEU","aqTs"} goes to App.onBackgroundData.
+// The result {"t","c","ws","wd","d","ts","lat","lon","aqUS","aqEU","aqTs","aqErr"} goes to App.onBackgroundData.
 // Two requests in a row: weather, then air quality; a failure of one does not affect the other.
 (:background)
 class BackgroundService extends System.ServiceDelegate {
 
     private var _lat as String = "";
     private var _lon as String = "";
+    private var _latF as Float = 0.0;
+    private var _lonF as Float = 0.0;
     private var _result as Dictionary<String, Application.PropertyValueType> = {};
 
     function initialize() {
@@ -25,8 +27,10 @@ class BackgroundService extends System.ServiceDelegate {
             Background.exit(null);
             return;
         }
-        _lat = (loc[0] as Numeric).toFloat().format("%.2f");
-        _lon = (loc[1] as Numeric).toFloat().format("%.2f");
+        _latF = (loc[0] as Numeric).toFloat();
+        _lonF = (loc[1] as Numeric).toFloat();
+        _lat = _latF.format("%.2f");
+        _lon = _lonF.format("%.2f");
         _result = {};
         Communications.makeWebRequest(
             "https://api.open-meteo.com/v1/forecast",
@@ -58,6 +62,9 @@ class BackgroundService extends System.ServiceDelegate {
                 _result["wd"] = cur["wind_direction_10m"] as Application.PropertyValueType;
                 _result["d"] = cur["is_day"] as Application.PropertyValueType;
                 _result["ts"] = Time.now().value();
+                // position of the request: the watch face ignores weather for another place
+                _result["lat"] = _latF;
+                _result["lon"] = _lonF;
             }
         }
         Communications.makeWebRequest(

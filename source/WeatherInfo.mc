@@ -16,7 +16,8 @@ class WxData {
     }
 }
 
-// Sources: 1) Open-Meteo from the background task (Storage "wx", at most 2 hours old);
+// Sources: 1) Open-Meteo from the background task (Storage "wx", at most 2 hours old,
+//    requested for the current position);
 // 2) built-in Garmin weather (via the phone).
 module WeatherInfo {
     const MAX_AGE = 2 * 3600;
@@ -25,7 +26,8 @@ module WeatherInfo {
         var wx = Application.Storage.getValue("wx");
         if (wx instanceof Dictionary) {
             var ts = wx["ts"];
-            if (ts instanceof Number && Time.now().value() - ts < MAX_AGE) {
+            // only data requested for the current position (otherwise a new request is already scheduled)
+            if (ts instanceof Number && Time.now().value() - ts < MAX_AGE && LocationStore.matches(wx)) {
                 var r = new WxData();
                 r.temp = num(wx["t"]);
                 r.windSpeed = num(wx["ws"]);

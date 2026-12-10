@@ -32,6 +32,8 @@ class WatchFaceView extends WatchUi.WatchFace {
     private var _hrGraph as HrGraph = new HrGraph();
     private var _moonDay as Number = -1;
     private var _moonBmp as WatchUi.BitmapResource? = null;
+    private var _debug as Boolean = false;       // Debug setting: coordinates instead of the date, cycling wind arrow
+    private var _wxLocChecked as Boolean = false; // stored weather position checked after start
 
     function initialize() {
         WatchFace.initialize();
@@ -119,6 +121,8 @@ class WatchFaceView extends WatchUi.WatchFace {
         var ds = System.getDeviceSettings();
         _phoneConnected = ds.phoneConnected;
         _notifCount = ds.notificationCount;
+        m = Application.Properties.getValue("Debug");
+        _debug = (m instanceof Number && m == 1);
     }
 
     // --- seconds ---
@@ -156,6 +160,13 @@ class WatchFaceView extends WatchUi.WatchFace {
             dc.clearClip();
         }
 
+        // debug: the wind arrow goes through all directions and levels, one step per second
+        if (_debug) {
+            clearArea(dc, Layout.WIND_X, Layout.WIND_Y, WindArrow.SIZE, WindArrow.SIZE);
+            drawDebugArrow(dc, sec);
+            dc.clearClip();
+        }
+
         // redraw heart rate only when it changed (saves power budget)
         var text = heartRateText();
         if (!text.equals(_lastHrText)) {
@@ -188,8 +199,17 @@ class WatchFaceView extends WatchUi.WatchFace {
         return null;
     }
 
-    // --- date (system font) ---
+    // --- date (system font); in debug mode: stored coordinates and Open-Meteo data age, minutes ---
     private function drawDate(dc as Dc) as Void {
+        if (_debug) {
+            var loc = LocationStore.get();
+            var text = (loc != null) ? loc[0].format("%.2f") + " " + loc[1].format("%.2f") : "no loc";
+            var wx = Application.Storage.getValue("wx");
+            var ts = (wx instanceof Dictionary) ? wx["ts"] : null;
+            text += " " + ((ts instanceof Number) ? ((Time.now().value() - ts) / 60).format("%d") + "m" : "--");
+            dc.drawText(Layout.DATE_X, Layout.DATE_Y, Graphics.FONT_XTINY, text, Graphics.TEXT_JUSTIFY_LEFT);
+            return;
+        }
         var info = Gregorian.info(Time.now(), Time.FORMAT_MEDIUM);
         var text = Lang.format("$1$ $2$ $3$", [info.day_of_week, info.day.format("%02d"), info.month]);
         dc.drawText(Layout.DATE_X, Layout.DATE_Y, Graphics.FONT_XTINY, text, Graphics.TEXT_JUSTIFY_LEFT);
@@ -246,7 +266,15 @@ class WatchFaceView extends WatchUi.WatchFace {
 
     // --- sun: time to sunset (day) or sunrise (night), daylight bar; Moon ---
     private function drawSunMoon(dc as Dc) as Void {
-        LocationStore.update();
+        // the position moved (or the stored weather is for another place): fetch weather now
+        var moved = LocationStore.update();
+        if (moved || !_wxLocChecked) {
+            _wxLocChecked = true;
+            var wx = Application.Storage.getValue("wx");
+            if (moved || (wx instanceof Dictionary && !LocationStore.matches(wx))) {
+                (Application.getApp() as WatchFaceApp).scheduleWeather(true);
+            }
+        }
         var now = Time.now().value();
         var loc = LocationStore.get();
 
@@ -349,6 +377,10 @@ class WatchFaceView extends WatchUi.WatchFace {
             var text = Math.round(t).toNumber().format("%d") + "°";
             dc.drawText(Layout.TEMP_X, Layout.TEMP_Y, _fontM, text, Graphics.TEXT_JUSTIFY_LEFT);
         }
+        if (_debug) {
+            drawDebugArrow(dc, System.getClockTime().sec);
+            return;
+        }
         var ws = wx.windSpeed;
         var wd = wx.windFrom;
         if (ws != null) {
@@ -357,6 +389,11 @@ class WatchFaceView extends WatchUi.WatchFace {
                 WindArrow.draw(dc, Layout.WIND_X, Layout.WIND_Y, (wd != null) ? WindArrow.dirIndex(wd) : 0, lvl);
             }
         }
+    }
+
+    // debug: direction = sec % 8, level = (sec / 8) % 5 (all 40 variants in 40 seconds)
+    private function drawDebugArrow(dc as Dc, sec as Number) as Void {
+        WindArrow.draw(dc, Layout.WIND_X, Layout.WIND_Y, sec % 8, (sec / 8) % 5);
     }
 
     // --- air quality: "O2", value and a 6-segment scale by index category ---

@@ -56,4 +56,10 @@
             <listEntry value="2">@Strings.SecOff</listEntry>
         </settingConfig>
     </setting>
+    <setting propertyKey="@Properties.Debug" title="@Strings.DebugTitle">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.Off</listEntry>
+            <listEntry value="1">@Strings.On</listEntry>
+        </settingConfig>
+    </setting>
 </settings>
