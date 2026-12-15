@@ -33,7 +33,7 @@ and in Garmin Connect when installed from the Connect IQ Store.
 
 | Setting | Options (default first) |
 |---|---|
-| Update weather now | Requests weather and air quality at the earliest moment Connect IQ allows (at most one background run per 5 minutes); the sub-label shows the age of the data |
+| Update weather | Requests weather and air quality at the earliest moment Connect IQ allows (at most one background run per 5 minutes); the sub-label shows the age of the data |
 | Seconds | Always · When wrist raised · Hidden |
 | Sunset / sunrise | Time left · Event time |
 | Below notifications icon | Weather source (O = Open-Meteo, G = Garmin) · Notification count |

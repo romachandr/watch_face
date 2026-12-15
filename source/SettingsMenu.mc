@@ -125,9 +125,9 @@ module Settings {
         var noAir = false;
         if (wx instanceof Dictionary) {
             var ts = wx["ts"];
-            if (ts instanceof Number) { w = ((now - ts) / 60).format("%d"); }
+            if (ts instanceof Number) { w = age(now - ts); }
             var aq = wx["aqTs"];
-            if (aq instanceof Number) { a = ((now - aq) / 60).format("%d"); }
+            if (aq instanceof Number) { a = age(now - aq); }
             var err = wx["aqErr"];
             noAir = (err instanceof Number && err == 2);
         }
@@ -135,6 +135,18 @@ module Settings {
             return Lang.format(WatchUi.loadResource(Rez.Strings.RefreshAgeNoAir) as String, [w]);
         }
         return Lang.format(WatchUi.loadResource(Rez.Strings.RefreshAge) as String, [w, a]);
+    }
+
+    // Short age for the sub-label (at most 18 characters in total): "12m", "3h", "--" from a day on
+    function age(sec as Number) as String {
+        var m = (sec < 0) ? 0 : sec / 60;
+        if (m < 60) {
+            return Lang.format(WatchUi.loadResource(Rez.Strings.AgeMin) as String, [m.format("%d")]);
+        }
+        if (m < 24 * 60) {
+            return Lang.format(WatchUi.loadResource(Rez.Strings.AgeHour) as String, [(m / 60).format("%d")]);
+        }
+        return "--";
     }
 
     // Sub-label after a manual request: in how many minutes the request runs

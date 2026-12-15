@@ -30,11 +30,13 @@
     <string id="SecAlways">Всегда</string>
     <string id="SecAwake">При поднятой руке</string>
     <string id="SecOff">Не показывать</string>
-    <string id="RefreshTitle">Обновить погоду сейчас</string>
-    <string id="RefreshAge">Погода $1$, воздух $2$ мин назад</string>
-    <string id="RefreshAgeNoAir">Погода $1$ мин назад, нет данных о воздухе</string>
-    <string id="RefreshQueued">Запрошено, через $1$ мин</string>
+    <string id="RefreshTitle">Обновить погоду</string>
+    <string id="RefreshAge">Погода $1$, O2 $2$</string>
+    <string id="RefreshAgeNoAir">Погода $1$, O2 нет</string>
+    <string id="RefreshQueued">Запрос через $1$ мин</string>
     <string id="RefreshFailed">Недоступно</string>
+    <string id="AgeMin">$1$м</string>
+    <string id="AgeHour">$1$ч</string>
     <string id="DebugTitle">Отладка</string>
     <string id="Off">Выкл</string>
     <string id="On">Вкл</string>
