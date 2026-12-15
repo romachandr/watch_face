@@ -49,9 +49,10 @@ class WatchFaceApp extends Application.AppBase {
     // Background weather task schedule.
     // immediate: one-off run "now" (Connect IQ runs it no sooner than 5 minutes
     // after the previous background run); the regular interval is restored after the response.
-    function scheduleWeather(immediate as Boolean) as Void {
+    // Returns the moment of the one-off run, null otherwise.
+    function scheduleWeather(immediate as Boolean) as Time.Moment? {
         if (!(Toybox has :Background)) {
-            return;
+            return null;
         }
         try {
             if (immediate) {
@@ -66,6 +67,7 @@ class WatchFaceApp extends Application.AppBase {
                     }
                 }
                 Background.registerForTemporalEvent(at);
+                return at;
             } else {
                 Background.registerForTemporalEvent(new Time.Duration(weatherInterval() * 60));
             }
@@ -76,6 +78,7 @@ class WatchFaceApp extends Application.AppBase {
             } catch (e2) {
             }
         }
+        return null;
     }
 
     function getServiceDelegate() as [System.ServiceDelegate] {

@@ -6,7 +6,8 @@ import Toybox.System;
 import Toybox.Time;
 
 // Background service: current weather and air quality from Open-Meteo for the last known position.
-// The result {"t","c","ws","wd","d","ts","lat","lon","aqUS","aqEU","aqTs","aqErr"} goes to App.onBackgroundData.
+// The result {"t","c","ws","wd","d","ts","lat","lon","aqUS","aqEU","aqTs","aqErr"}
+// aqErr: 0 = ok, 1 = no "current" block, 2 = the source has no measurements (zeros), otherwise the response code. goes to App.onBackgroundData.
 // Two requests in a row: weather, then air quality; a failure of one does not affect the other.
 (:background)
 class BackgroundService extends System.ServiceDelegate {
@@ -72,7 +73,7 @@ class BackgroundService extends System.ServiceDelegate {
             {
                 "latitude" => _lat,
                 "longitude" => _lon,
-                "current" => "us_aqi,european_aqi"
+                "current" => "us_aqi,european_aqi,pm2_5,pm10"
             },
             options(),
             method(:onAir)
@@ -85,14 +86,38 @@ class BackgroundService extends System.ServiceDelegate {
         if (code == 200 && data instanceof Dictionary) {
             var cur = data["current"];
             if (cur instanceof Dictionary) {
-                _result["aqUS"] = cur["us_aqi"] as Application.PropertyValueType;
-                _result["aqEU"] = cur["european_aqi"] as Application.PropertyValueType;
-                _result["aqTs"] = Time.now().value();
-                _result["aqErr"] = 0;
+                if (hasAirData(cur)) {
+                    _result["aqUS"] = cur["us_aqi"] as Application.PropertyValueType;
+                    _result["aqEU"] = cur["european_aqi"] as Application.PropertyValueType;
+                    _result["aqTs"] = Time.now().value();
+                    _result["aqErr"] = 0;
+                } else {
+                    // the source has no measurements (all zeros): keep the previous values
+                    _result["aqErr"] = 2;
+                }
             } else {
                 _result["aqErr"] = 1;   // 200, but no "current" block
             }
         }
         Background.exit(_result);
+    }
+
+    // Open-Meteo reports zeros when its air quality model data is missing (e.g. December 2026):
+    // PM2.5 and PM10 of exactly 0 or both indices 0 are not real measurements
+    private function hasAirData(cur as Dictionary) as Boolean {
+        var pm25 = cur["pm2_5"];
+        var pm10 = cur["pm10"];
+        if (pm25 instanceof Number || pm25 instanceof Float || pm25 instanceof Double) {
+            if (pm10 instanceof Number || pm10 instanceof Float || pm10 instanceof Double) {
+                if ((pm25 as Numeric) <= 0 && (pm10 as Numeric) <= 0) {
+                    return false;
+                }
+            }
+        }
+        var us = cur["us_aqi"];
+        var eu = cur["european_aqi"];
+        var usZero = !(us instanceof Number || us instanceof Float || us instanceof Double) || (us as Numeric) <= 0;
+        var euZero = !(eu instanceof Number || eu instanceof Float || eu instanceof Double) || (eu as Numeric) <= 0;
+        return !(usZero && euZero);
     }
 }

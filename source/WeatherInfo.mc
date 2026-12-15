@@ -69,14 +69,15 @@ module WeatherInfo {
     }
 
     // Air quality row diagnostics: error code of the last request, "--" if the response
-    // had no index value, null if there was no air quality request yet
+    // had no index value or no measurements, null if there was no air quality request yet
     function airDiag() as String? {
         var wx = Application.Storage.getValue("wx");
         if (!(wx instanceof Dictionary)) {
             return null;
         }
         var err = wx["aqErr"];
-        if (err instanceof Number && err != 0) {
+        // 2: the source answered, but without measurements
+        if (err instanceof Number && err != 0 && err != 2) {
             return err.format("%d");
         }
         if (err instanceof Number) {

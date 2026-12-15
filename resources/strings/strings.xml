@@ -30,6 +30,11 @@
     <string id="SecAlways">Always</string>
     <string id="SecAwake">When wrist raised</string>
     <string id="SecOff">Hidden</string>
+    <string id="RefreshTitle">Update weather now</string>
+    <string id="RefreshAge">Weather $1$, air $2$ min ago</string>
+    <string id="RefreshAgeNoAir">Weather $1$ min ago, no air data</string>
+    <string id="RefreshQueued">Requested, in $1$ min</string>
+    <string id="RefreshFailed">Not available</string>
     <string id="DebugTitle">Debug</string>
     <string id="Off">Off</string>
     <string id="On">On</string>

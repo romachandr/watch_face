@@ -1,5 +1,6 @@
 import Toybox.Application;
 import Toybox.Lang;
+import Toybox.Time;
 import Toybox.WatchUi;
 
 // On-device settings menu: a sideloaded watch face (not from the store)
@@ -8,6 +9,9 @@ class SettingsMenu extends WatchUi.Menu2 {
 
     function initialize() {
         Menu2.initialize({:title => WatchUi.loadResource(Rez.Strings.SettingsTitle) as String});
+        // manual weather and air quality request; the sub-label shows the age of the data
+        addItem(new WatchUi.MenuItem(WatchUi.loadResource(Rez.Strings.RefreshTitle) as String,
+            Settings.dataAge(), :Refresh, null));
         var items = [
             [:SecMode, Rez.Strings.SecModeTitle],
             [:SunMode, Rez.Strings.SunModeTitle],
@@ -112,6 +116,37 @@ module Settings {
         return v.toFloat().format("%.1f") + " " + (WatchUi.loadResource(Rez.Strings.MetersPerSecond) as String);
     }
 
+    // Age of the Open-Meteo weather and air quality data, for the manual update item
+    function dataAge() as String {
+        var wx = Application.Storage.getValue("wx");
+        var now = Time.now().value();
+        var w = "--";
+        var a = "--";
+        var noAir = false;
+        if (wx instanceof Dictionary) {
+            var ts = wx["ts"];
+            if (ts instanceof Number) { w = ((now - ts) / 60).format("%d"); }
+            var aq = wx["aqTs"];
+            if (aq instanceof Number) { a = ((now - aq) / 60).format("%d"); }
+            var err = wx["aqErr"];
+            noAir = (err instanceof Number && err == 2);
+        }
+        if (noAir) {
+            return Lang.format(WatchUi.loadResource(Rez.Strings.RefreshAgeNoAir) as String, [w]);
+        }
+        return Lang.format(WatchUi.loadResource(Rez.Strings.RefreshAge) as String, [w, a]);
+    }
+
+    // Sub-label after a manual request: in how many minutes the request runs
+    function requested(at as Time.Moment?) as String {
+        if (at == null) {
+            return WatchUi.loadResource(Rez.Strings.RefreshFailed) as String;
+        }
+        var s = at.value() - Time.now().value();
+        var m = (s <= 30) ? 0 : (s + 59) / 60;
+        return Lang.format(WatchUi.loadResource(Rez.Strings.RefreshQueued) as String, [m.format("%d")]);
+    }
+
     // Next value in the cycle: the nearest option above the current one, otherwise the first
     function next(id as Symbol) as Numeric {
         var opts = options(id);
@@ -133,6 +168,13 @@ class SettingsMenuDelegate extends WatchUi.Menu2InputDelegate {
 
     function onSelect(item as WatchUi.MenuItem) as Void {
         var id = item.getId() as Symbol;
+        if (id == :Refresh) {
+            // Connect IQ allows a background run at most every 5 minutes: the request runs at the earliest moment
+            var at = (Application.getApp() as WatchFaceApp).scheduleWeather(true);
+            item.setSubLabel(Settings.requested(at));
+            WatchUi.requestUpdate();
+            return;
+        }
         var nv = Settings.next(id);
         // wind thresholds are floats, everything else is an integer
         if (id == :WindCalm || id == :WindLight || id == :WindModerate || id == :WindStrong) {

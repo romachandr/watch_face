@@ -33,6 +33,7 @@ and in Garmin Connect when installed from the Connect IQ Store.
 
 | Setting | Options (default first) |
 |---|---|
+| Update weather now | Requests weather and air quality at the earliest moment Connect IQ allows (at most one background run per 5 minutes); the sub-label shows the age of the data |
 | Seconds | Always · When wrist raised · Hidden |
 | Sunset / sunrise | Time left · Event time |
 | Below notifications icon | Weather source (O = Open-Meteo, G = Garmin) · Notification count |
@@ -55,6 +56,9 @@ and in Garmin Connect when installed from the Connect IQ Store.
 | 301+ | 6 | Hazardous |
 
 European AQI: 0–19 / 20–39 / 40–59 / 60–79 / 80–99 / 100+.
+
+When Open-Meteo has no air quality measurements it reports zeros (PM2.5 = PM10 = 0, AQI 0).
+Such a response is ignored: the last real value stays for up to 2 hours, then the row shows `--`.
 
 ## Data sources and privacy
 
